@@ -39,6 +39,23 @@ python backend.py
 Deploy the backend (Fly.io), buy a Twilio number, point the ElevenLabs agent's
 webhook at it. The "live link" here is a phone number + a short demo video.
 
+## CI/CD — how deployment works
+Fly.io doesn't watch GitHub natively, so this repo uses **GitHub Actions (Pattern B)** —
+a pipeline file that deploys on every push:
+
+```
+git push → GitHub → GitHub Action runs `flyctl deploy` → Fly.io redeploys
+```
+
+One-time setup:
+1. `fly launch` (creates/links the Fly app; `fly.toml` is already here)
+2. Create a deploy token: `fly tokens create deploy` → add it as a GitHub repo secret
+   named `FLY_API_TOKEN` (Settings → Secrets and variables → Actions)
+3. Add `.github/workflows/fly.yml` that runs `superfly/flyctl-actions` on push to `main`
+
+After that, every push to `main` deploys automatically. (This is the pipeline the
+Curious PM course wired centrally and hid from students — here we write it ourselves.)
+
 ---
 *Starter scaffold. The implementation is mine, committed step by step.
 The `Images/` folder is the Twilio/ElevenLabs setup reference.*
